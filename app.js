@@ -257,7 +257,7 @@ function disegnaVideo() {
   vid.addEventListener('timeupdate', () => { const b = $('#bScrivi'); if (b) b.textContent = 'Scrivi una correzione a ' + tempo(vid.currentTime) });
   vid.addEventListener('error', () => { const e = $('#erroreVideo'); if (e) e.hidden = false });
   if (L.visti[v.id] !== v.versione) { L.visti[v.id] = v.versione; salva() }
-  app.replaceChildren(
+  app.replaceChildren(...[
     h('button', { class: 'indietro', text: '‹ Tutti i video', onclick: chiudi }),
     h('div', { class: 'video-testa' }, h('h1', { text: v.titolo }), h('span', { class: 'ver', text: 'versione ' + v.versione + ' · ' + tempo(v.durata) })),
     v.blocco ? h('div', { class: 'striscia', text: 'Stiamo già correggendo questo video. Qui vedi ancora la versione di prima: appena è pronta quella nuova la trovi in questa pagina e puoi scrivere le tue correzioni.' }) : null,
@@ -267,7 +267,7 @@ function disegnaVideo() {
       h('div', null, h('div', { id: 'scrivi' }), h('div', { id: 'correzioni' }), h('div', { id: 'scelta', style: 'margin-top:18px' }))),
     h('div', { class: 'passa' },
       i > 0 ? h('button', { class: 'secondo', text: '‹ Video prima', onclick: () => { vista.id = fratelli[i - 1].id; bozza = null; history.replaceState({ v: vista.id }, '', location.href); disegna(); scrollTo(0, 0) } }) : null,
-      i < fratelli.length - 1 ? h('button', { class: 'secondo', text: 'Video dopo ›', onclick: () => { vista.id = fratelli[i + 1].id; bozza = null; history.replaceState({ v: vista.id }, '', location.href); disegna(); scrollTo(0, 0) } }) : null));
+      i < fratelli.length - 1 ? h('button', { class: 'secondo', text: 'Video dopo ›', onclick: () => { vista.id = fratelli[i + 1].id; bozza = null; history.replaceState({ v: vista.id }, '', location.href); disegna(); scrollTo(0, 0) } }) : null)].filter(Boolean));
   disegnaScrivi(v); disegnaCorrezioni(v); disegnaScelta(v);
 }
 function disegna() { if (vista.tipo === 'video') disegnaVideo(); else disegnaElenco(); disegnaBarra() }
