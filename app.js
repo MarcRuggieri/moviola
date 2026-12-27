@@ -26,7 +26,10 @@ const tempo = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 
 const caso = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => b.toString(36).padStart(2, '0')).join('').slice(0, 14);
 const b64u = { da: s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)),
   a: buf => { let t = ''; for (const b of new Uint8Array(buf)) t += String.fromCharCode(b); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') } };
-const urlVideo = id => 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download&confirm=t';
+// il lettore legge il file da Drive con una chiave di sola lettura (sta nei dati cifrati); lo scarico è un link normale
+const urlVideo = id => 'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?alt=media&key=' + encodeURIComponent(D.lettura || '');
+const urlScarica = id => 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download&confirm=t';
+const urlDrive = id => 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
 
 let chiave = null, D = null, vista = { tipo: 'elenco', gruppo: null }, bozza = null, timerAvviso = 0;
 
@@ -232,7 +235,7 @@ function disegnaScelta(v) {
   const pezzi = [h('button', { class: scelta ? 'primario' : 'secondo', 'aria-pressed': String(scelta), text: scelta ? '★ Scelta per le campagne (tocca per toglierla)' : '☆ Scegli questa ADV per le campagne', onclick: () => cambiaScelta(v.id) }),
     h('div', { class: 'vuoto', text: 'Scelte finora: ' + scelte().length + ' di ' + maxScelte() + '.' })];
   if (scelta) {
-    if (v.hd) pezzi.push(h('a', { class: 'primario', href: urlVideo(v.hd), rel: 'noopener', text: 'Scarica in alta definizione' }));
+    if (v.hd) pezzi.push(h('a', { class: 'primario', href: urlScarica(v.hd), rel: 'noopener', text: 'Scarica in alta definizione' }));
     else pezzi.push(h('div', { class: 'striscia blu', text: !confermata ? 'Premi «Manda a Marc» per confermare la scelta: il file in alta definizione compare qui.' : (v.hd_nota || 'Il file in alta definizione compare qui appena la versione definitiva è pronta.') }));
   }
   box.replaceChildren(h('div', { class: 'riquadro' }, pezzi));
@@ -251,7 +254,7 @@ function disegnaVideo() {
     v.blocco ? h('div', { class: 'striscia', text: 'Stiamo già correggendo questo video. Qui vedi ancora la versione di prima: appena è pronta quella nuova la trovi in questa pagina e puoi scrivere le tue correzioni.' }) : null,
     h('div', { class: 'sala' + (v.largo ? ' larga' : '') },
       h('div', null, h('div', { class: 'schermo' }, vid),
-        h('div', { class: 'striscia', id: 'erroreVideo', hidden: true, text: 'Il video non parte. Riprova tra un minuto o ricarica la pagina; se continua, scrivilo a Marc.' })),
+        h('div', { class: 'striscia', id: 'erroreVideo', hidden: true }, 'Il video non parte. Ricarica la pagina; se continua, ', h('a', { href: urlDrive(v.video), rel: 'noopener', text: 'guardalo da qui' }), ' e scrivi lo stesso la correzione indicando il minuto.')),
       h('div', null, h('div', { id: 'scrivi' }), h('div', { id: 'correzioni' }), h('div', { id: 'scelta', style: 'margin-top:18px' }))),
     h('div', { class: 'passa' },
       i > 0 ? h('button', { class: 'secondo', text: '‹ Video prima', onclick: () => { vista.id = fratelli[i - 1].id; bozza = null; history.replaceState({ v: vista.id }, '', location.href); disegna(); scrollTo(0, 0) } }) : null,
