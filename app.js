@@ -31,7 +31,7 @@ const urlVideo = id => 'https://www.googleapis.com/drive/v3/files/' + encodeURIC
 const urlScarica = id => 'https://drive.usercontent.google.com/download?id=' + encodeURIComponent(id) + '&export=download&confirm=t';
 const urlDrive = id => 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/view';
 
-let chiave = null, D = null, vista = { tipo: 'elenco', gruppo: null }, bozza = null, timerAvviso = 0;
+let chiave = null, D = null, POSTER = {}, posterV = '', vista = { tipo: 'elenco', gruppo: null }, bozza = null, timerAvviso = 0;
 
 // ---- ciò che resta sul telefono del cliente: bozze non mandate, invii in viaggio, scelte, versioni già viste
 const NOME = 'moviola:' + C;
@@ -45,12 +45,21 @@ function avvisa(testo, ms) {
 }
 
 // ---- dati cifrati
-async function leggiDati() {
-  const r = await fetch('dati/' + encodeURIComponent(C) + '.enc.json?t=' + Date.now(), { cache: 'no-store' });
+async function leggiCifrato(nome, fresco) {
+  const r = await fetch('dati/' + encodeURIComponent(C) + nome + (fresco ? '?t=' + Date.now() : '?v=' + encodeURIComponent(fresco === false ? posterV : '')), fresco ? { cache: 'no-store' } : {});
   if (!r.ok) throw new Error('dati ' + r.status);
   const j = await r.json();
   const chiaro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u.da(j.iv) }, chiave, b64u.da(j.ct));
   return JSON.parse(new TextDecoder().decode(chiaro));
+}
+const leggiDati = () => leggiCifrato('.enc.json', true);
+// le locandine pesano: stanno in un file a parte, letto una volta dopo che l'elenco è già a schermo
+async function leggiPoster() {
+  if (!D.poster_v || D.poster_v === posterV) return;
+  posterV = D.poster_v;
+  try { POSTER = await leggiCifrato('.poster.enc.json', false) } catch (e) { posterV = ''; return }
+  for (const e of document.querySelectorAll('.locandina[data-id]')) if (POSTER[e.dataset.id]) e.style.backgroundImage = 'url(' + POSTER[e.dataset.id] + ')';
+  const f = $('#film'); if (f && !f.poster && vista.id && POSTER[vista.id]) f.poster = POSTER[vista.id];
 }
 async function cifra(oggetto) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -155,7 +164,7 @@ function cartolina(v, conStella) {
   return h('article', { class: 'carta' },
     conStella ? h('button', { class: 'stella', 'aria-pressed': String(scelta), 'aria-label': scelta ? 'Togli dalle ADV scelte' : 'Scegli per le campagne', text: scelta ? '★ Scelta' : '☆ Scegli', onclick: () => cambiaScelta(v.id) }) : null,
     h('button', { class: 'apri', 'aria-label': 'Guarda ' + v.titolo, onclick: () => apri(v.id) },
-      h('div', { class: 'locandina', style: v.poster ? 'background-image:url(' + v.poster + ')' : null }, h('span', { class: 'gioca' }), h('span', { class: 'durata', text: tempo(v.durata) })),
+      h('div', { class: 'locandina', 'data-id': v.id, style: POSTER[v.id] ? 'background-image:url(' + POSTER[v.id] + ')' : null }, h('span', { class: 'gioca' }), h('span', { class: 'durata', text: tempo(v.durata) })),
       h('div', { class: 'testo' }, h('div', { class: 'titolo', text: v.titolo }), h('div', { class: 'pillole' }, pilloleDi(v)))));
 }
 function disegnaElenco() {
@@ -244,7 +253,7 @@ function disegnaVideo() {
   const v = D.video.find(x => x.id === vista.id);
   if (!v) { vista = { tipo: 'elenco', gruppo: vista.gruppo }; return disegnaElenco() }
   const fratelli = D.video.filter(x => x.gruppo === v.gruppo), i = fratelli.indexOf(v);
-  const vid = h('video', { id: 'film', controls: true, playsinline: true, preload: 'metadata', poster: v.poster || null, src: urlVideo(v.video) });
+  const vid = h('video', { id: 'film', controls: true, playsinline: true, preload: 'metadata', poster: POSTER[v.id] || null, src: urlVideo(v.video) });
   vid.addEventListener('timeupdate', () => { const b = $('#bScrivi'); if (b) b.textContent = 'Scrivi una correzione a ' + tempo(vid.currentTime) });
   vid.addEventListener('error', () => { const e = $('#erroreVideo'); if (e) e.hidden = false });
   if (L.visti[v.id] !== v.versione) { L.visti[v.id] = v.versione; salva() }
@@ -272,7 +281,7 @@ addEventListener('popstate', e => { vista = e.state && e.state.v ? { tipo: 'vide
 
 function errore(titolo, testo) { app.replaceChildren(h('div', { class: 'errore' }, h('b', { text: titolo }), h('span', { text: testo }))) }
 async function rileggi() {
-  try { const n = await leggiDati(); const cambiato = !D || n.aggiornato !== D.aggiornato; D = n; pulisciViaggio(); if (cambiato) aggiornaLeggero(); await riprova() } catch (e) {}
+  try { const n = await leggiDati(); const cambiato = !D || n.aggiornato !== D.aggiornato; D = n; pulisciViaggio(); if (cambiato) aggiornaLeggero(); leggiPoster(); await riprova() } catch (e) {}
 }
 async function avvia() {
   if (!C || !K) return errore('Questo link non è completo', 'Apri il link intero che ti ha mandato Marc.');
@@ -280,7 +289,7 @@ async function avvia() {
   catch (e) { return errore('Non riesco ad aprire i video', 'Controlla la connessione e ricarica la pagina. Se continua, usa il link intero che ti ha mandato Marc.') }
   document.title = 'La Moviola · ' + (D.marchio || '');
   history.replaceState({}, '', location.href);
-  pulisciViaggio(); disegna(); riprova();
+  pulisciViaggio(); disegna(); leggiPoster(); riprova();
   setInterval(rileggi, RILEGGI_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) rileggi() });
 }
