@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Calendario delle pubblicazioni</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f4f0;--ink:#14232b;--deep:#1b4f68;--soft:#96c9df;--line:#d9dcd6;--card:#fff;--tit:'Marcellus',Georgia,serif;--txt:'Montserrat',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--txt);overflow-x:clip}
+header{background:var(--deep);color:#fff;padding:28px 18px 34px}
+header .w,main{max-width:760px;margin:0 auto}
+header p{margin:0 0 6px;color:var(--soft);font-weight:500;letter-spacing:.04em;font-size:14px}
+h1{font:400 clamp(30px,7vw,44px)/1.08 var(--tit);margin:0}
+main{padding:20px 16px 60px}
+h2{font:400 26px/1.15 var(--tit);margin:34px 0 12px;color:var(--deep)}
+.cal{list-style:none;margin:0;padding:0;border-top:2px solid var(--deep)}
+.cal li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cal b{font:400 22px/1.1 var(--tit);color:var(--deep)}
+.cal small{display:block;font-size:13px;color:#56656d}
+.cal .oggi b{color:#0b7a3e}
+.cal a{color:inherit;font-weight:600;text-decoration:none}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--deep);margin-left:6px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:18px 0;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:18px;padding:18px}
+.top img{width:100%;border-radius:10px;display:block;aspect-ratio:9/16;object-fit:cover;background:var(--line)}
+.top h3{font:400 26px/1.12 var(--tit);margin:0 0 4px}
+.quando{font-weight:600;color:#0b7a3e;margin:0 0 4px}
+.dove{font-size:14px;color:#56656d;margin:0 0 14px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:46px;padding:10px 16px;border-radius:10px;background:var(--deep);color:#fff;text-decoration:none;font-weight:600;margin:0 0 10px;border:0;font:600 15px var(--txt);cursor:pointer;width:100%}
+.btn.chiaro{background:#e6eef1;color:var(--deep)}
+.sez{padding:0 18px 18px}
+.sez h4{font:600 15px var(--txt);margin:18px 0 8px;color:var(--deep)}
+ol{margin:0;padding-left:22px}ol li{margin:0 0 6px}
+.nota{font-size:14px;background:#eef5f7;border-radius:10px;padding:10px 12px;margin:14px 0 0}
+.testo{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}
+.testo .t{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#f7f8f6;padding:8px 8px 8px 14px;font-weight:600}
+.testo .t small{font-weight:400;color:#56656d;display:block;font-size:13px}
+.testo button{min-height:44px;min-width:92px;border-radius:9px;border:0;background:var(--deep);color:#fff;font:600 14px var(--txt);cursor:pointer}
+.testo button.fatto{background:#0b7a3e}
+.testo pre{margin:0;padding:12px 14px;white-space:pre-wrap;font:15px/1.55 var(--txt)}
+#msg{text-align:center;padding:60px 16px;color:#56656d}
+footer{font-size:13px;color:#56656d;text-align:center;padding:10px 16px 40px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}.top img{max-width:260px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header><div class="w"><p id="marchio">&nbsp;</p><h1>Calendario delle pubblicazioni</h1></div></header>
+<main><div id="msg">Apro il calendario…</div><div id="pagina" hidden></div></main>
+<footer>Il link tienilo per te.</footer>
+<script src="pubblicazioni.js?v=my7lncbw"></script>
+</body>
+</html>
