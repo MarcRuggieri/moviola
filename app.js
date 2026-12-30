@@ -69,6 +69,7 @@ async function cifra(oggetto) {
 
 // ---- invio a Marc: un messaggio cifrato in un modulo; resta «in viaggio» finché la pagina non dice che è arrivato
 async function spedisci(msg) {
+  if (!D.invio) return;
   const corpo = new URLSearchParams(); corpo.set(D.invio.campo, await cifra(msg));
   await fetch(D.invio.url, { method: 'POST', mode: 'no-cors', body: corpo });
 }
@@ -170,17 +171,17 @@ function cartolina(v, conStella) {
 function disegnaElenco() {
   const gruppi = D.gruppi, g = gruppi.find(x => x.id === vista.gruppo) || gruppi[0]; vista.gruppo = g.id;
   const video = D.video.filter(v => v.gruppo === g.id);
-  const scegli = !!g.scelte && maxScelte() > 0;
+  const scegli = !!g.scelte && maxScelte() > 0, solo = !!D.solo_guarda;
   const pezzi = [
     h('div', { class: 'marchio', text: D.marchio || '' }),
-    h('h1', { text: 'I tuoi video' }),
-    h('p', { class: 'sotto', text: 'Guardali quando vuoi. Se c\'è qualcosa da cambiare lo scrivi qui, sul punto esatto: così li correggiamo una volta sola.' }),
-    h('ol', { class: 'passi' },
+    h('h1', { text: (solo && D.titolo_pagina) || 'I tuoi video' }),
+    h('p', { class: 'sotto', text: solo ? (D.sotto || 'Guardali quando vuoi.') : 'Guardali quando vuoi. Se c\'è qualcosa da cambiare lo scrivi qui, sul punto esatto: così li correggiamo una volta sola.' }),
+    solo ? null : h('ol', { class: 'passi' },
       h('li', { text: 'Apri un video e fermalo dove vuoi cambiare qualcosa.' }),
       h('li', { text: 'Premi «Scrivi una correzione» e scrivi con parole tue.' }),
       h('li', { text: 'Quando hai finito premi «Manda a Marc», in fondo alla pagina.' })),
-    h('div', { class: 'schede', role: 'group', 'aria-label': 'Tipo di video' }, gruppi.map(x => h('button', { 'aria-pressed': String(x.id === g.id), text: x.nome + ' (' + D.video.filter(v => v.gruppo === x.id).length + ')', onclick: () => { vista.gruppo = x.id; disegna(); } }))),
-  ];
+    gruppi.length < 2 ? null : h('div', { class: 'schede', role: 'group', 'aria-label': 'Tipo di video' }, gruppi.map(x => h('button', { 'aria-pressed': String(x.id === g.id), text: x.nome + ' (' + D.video.filter(v => v.gruppo === x.id).length + ')', onclick: () => { vista.gruppo = x.id; disegna(); } }))),
+  ].filter(Boolean);
   if (scegli) pezzi.push(h('div', { class: 'conta' }, h('b', { text: 'Per le campagne: ' + scelte().length + ' di ' + maxScelte() + ' scelte' }), h('span', { text: 'Tocca «☆ Scegli» sulle ADV che vuoi usare. Quelle scelte le scarichi in alta definizione dalla loro pagina.' })));
   const tipi = [...new Set(video.map(v => v.tipo))];
   for (const t of tipi) {
@@ -197,6 +198,7 @@ function apri(id) { vista = { tipo: 'video', id, gruppo: vista.gruppo }; bozza =
 function chiudi() { if (history.state && history.state.v) history.back(); else { vista = { tipo: 'elenco', gruppo: vista.gruppo }; disegna() } }
 function disegnaCorrezioni(v) {
   const box = $('#correzioni'); if (!box) return;
+  if (D.solo_guarda) { box.replaceChildren(); return }
   const lista = correzioniDi(v.id), vid = $('#film');
   box.replaceChildren(h('h2', { text: 'Le tue correzioni su questo video' }),
     lista.length ? h('ul', { class: 'elenco' }, lista.map(c => {
@@ -215,7 +217,7 @@ function disegnaCorrezioni(v) {
 function disegnaScrivi(v) {
   const box = $('#scrivi'); if (!box) return;
   const vid = $('#film');
-  if (v.blocco) { box.replaceChildren(); return }
+  if (v.blocco || D.solo_guarda) { box.replaceChildren(); return }
   if (!bozza) {
     const b = h('button', { class: 'primario', id: 'bScrivi', text: 'Scrivi una correzione a ' + tempo(vid ? vid.currentTime : 0), onclick: () => { if (vid) vid.pause(); bozza = { id: null, t: vid ? Math.round(vid.currentTime * 10) / 10 : 0, testo: '' }; disegnaScrivi(v) } });
     box.replaceChildren(b, h('button', { class: 'piano', text: 'oppure scrivi una correzione che vale per tutto il video', onclick: () => { if (vid) vid.pause(); bozza = { id: null, t: null, testo: '' }; disegnaScrivi(v) } }));
@@ -260,10 +262,10 @@ function disegnaVideo() {
   app.replaceChildren(...[
     h('button', { class: 'indietro', text: '‹ Tutti i video', onclick: chiudi }),
     h('div', { class: 'video-testa' }, h('h1', { text: v.titolo }), h('span', { class: 'ver', text: 'versione ' + v.versione + ' · ' + tempo(v.durata) })),
-    v.blocco ? h('div', { class: 'striscia', text: 'Stiamo già correggendo questo video. Qui vedi ancora la versione di prima: appena è pronta quella nuova la trovi in questa pagina e puoi scrivere le tue correzioni.' }) : null,
+    v.blocco ? h('div', { class: 'striscia', text: D.solo_guarda ? 'Questo video è in correzione. Qui vedi ancora la versione di prima: quella nuova compare in questa pagina appena è pronta.' : 'Stiamo già correggendo questo video. Qui vedi ancora la versione di prima: appena è pronta quella nuova la trovi in questa pagina e puoi scrivere le tue correzioni.' }) : null,
     h('div', { class: 'sala' + (v.largo ? ' larga' : '') },
       h('div', null, h('div', { class: 'schermo' }, vid),
-        h('div', { class: 'striscia', id: 'erroreVideo', hidden: true }, 'Il video non parte. Ricarica la pagina; se continua, ', h('a', { href: urlDrive(v.video), rel: 'noopener', text: 'guardalo da qui' }), ' e scrivi lo stesso la correzione indicando il minuto.')),
+        h('div', { class: 'striscia', id: 'erroreVideo', hidden: true }, 'Il video non parte. Ricarica la pagina; se continua, ', h('a', { href: urlDrive(v.video), rel: 'noopener', text: 'guardalo da qui' }), D.solo_guarda ? '.' : ' e scrivi lo stesso la correzione indicando il minuto.')),
       h('div', null, h('div', { id: 'scrivi' }), h('div', { id: 'correzioni' }), h('div', { id: 'scelta', style: 'margin-top:18px' }))),
     h('div', { class: 'passa' },
       i > 0 ? h('button', { class: 'secondo', text: '‹ Video prima', onclick: () => { vista.id = fratelli[i - 1].id; bozza = null; history.replaceState({ v: vista.id }, '', location.href); disegna(); scrollTo(0, 0) } }) : null,
