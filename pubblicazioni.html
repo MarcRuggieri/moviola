@@ -43,6 +43,24 @@ ol{margin:0;padding-left:22px}ol li{margin:0 0 6px}
 .testo button{min-height:44px;min-width:92px;border-radius:9px;border:0;background:var(--deep);color:#fff;font:600 14px var(--txt);cursor:pointer}
 .testo button.fatto{background:#0b7a3e}
 .testo pre{margin:0;padding:12px 14px;white-space:pre-wrap;font:15px/1.55 var(--txt)}
+.intro{margin:0 0 10px;color:#33444c}
+.tab{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+.tab button{min-height:58px;padding:6px 8px;border-radius:12px;border:2px solid var(--deep);background:transparent;color:var(--deep);font:600 16px/1.2 var(--txt);cursor:pointer}
+.tab button.on{background:var(--deep);color:#fff}
+.tab small{display:block;font-weight:400;font-size:13px;opacity:.9;margin-top:2px}
+.tab+section h2:first-child,#t-adv h2:first-child{margin-top:16px}
+.leg{margin:14px 0 6px;padding:12px 14px;background:#eef5f7;border-radius:12px}
+.leg div{margin:0 0 8px}.leg div:last-child{margin:0}
+.leg dt{font-weight:600;color:var(--deep)}.leg dd{margin:0;font-size:15px}
+.adv{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;padding:14px;margin:14px 0}
+.adv img{width:100%;border-radius:8px;display:block;aspect-ratio:9/16;object-fit:cover;background:var(--line)}
+.adv h3{font:400 22px/1.15 var(--tit);margin:0 0 4px}
+.adv .dove{margin:0 0 4px}
+.var{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;min-height:54px;padding:8px 14px;border-radius:10px;background:#e6eef1;color:var(--deep);text-decoration:none;margin-top:8px}
+.var b{font-weight:600}
+.var em{font-style:normal;font-size:12px;font-weight:600;background:#0b7a3e;color:#fff;border-radius:99px;padding:2px 9px;margin-left:8px;white-space:nowrap}
+.var small{display:block;font-size:13px;color:#56656d}
+.var i{font-style:normal;font-size:20px;font-weight:600}
 #msg{text-align:center;padding:60px 16px;color:#56656d}
 footer{font-size:13px;color:#56656d;text-align:center;padding:10px 16px 40px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--soft);outline-offset:2px}
@@ -53,6 +71,6 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--soft);outline-offse
 <header><div class="w"><p id="marchio">&nbsp;</p><h1>Calendario delle pubblicazioni</h1></div></header>
 <main><div id="msg">Apro il calendario…</div><div id="pagina" hidden></div></main>
 <footer>Il link tienilo per te.</footer>
-<script src="pubblicazioni.js?v=my7lncbw"></script>
+<script src="pubblicazioni.js?v=mybqlq8r"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Calendario delle pubblicazioni di un cliente: dati cifrati (AES-GCM) in dati/<c>-pubblicazioni.enc.json, chiave solo
+// Calendario delle pubblicazioni di un cliente (e, se i dati le hanno, scheda delle inserzioni approvate): dati cifrati (AES-GCM) in dati/<c>-pubblicazioni.enc.json, chiave solo
 // nel link (#k=). Lo costruisce scripts/moviola-cliente/pubblicazioni.mjs nell'AIOS. Nessun nome di cliente nel codice.
 {
   const $ = s => document.querySelector(s);
@@ -40,7 +40,24 @@
           ${(u.testi || []).map((t, i) => `<div class="testo"><div class="t"><span>${esc(t.piattaforma)}${t.nota ? `<small>${esc(t.nota)}</small>` : ''}</span><button type="button" data-u="${esc(u.id)}" data-i="${i}">Copia</button></div><pre>${esc(t.testo)}</pre></div>`).join('')}
         </div>
       </article>`).join('');
-    $('#pagina').innerHTML = `<h2>Calendario</h2><ul class="cal">${cal}</ul><h2>Da pubblicare</h2>${schede || '<p>Per ora niente da pubblicare.</p>'}`;
+    const calHtml = `<h2>Calendario</h2>${D.nota_calendario ? `<p class="intro">${esc(D.nota_calendario)}</p>` : ''}<ul class="cal">${cal}</ul><h2>Da pubblicare</h2>${schede || '<p>Per ora niente da pubblicare.</p>'}`;
+    // Seconda scheda: le inserzioni approvate, un gruppo per inserzione e un tasto per variante (se i dati le hanno)
+    const A = D.adv && (D.adv.gruppi || []).length ? D.adv : null;
+    if (D.titolo_pagina) { $('h1').textContent = D.titolo_pagina; document.title = D.titolo_pagina }
+    if (!A) $('#pagina').innerHTML = calHtml;
+    else {
+      const tutti = A.gruppi.flatMap(g => g.video), nuovi = tutti.filter(v => v.nuovo).length, daPubblicare = (D.uscite || []).filter(u => u.stato !== 'pubblicato').length;
+      const advHtml = `<h2>${esc(A.titolo)}</h2>${(A.intro || []).map(x => `<p class="intro">${esc(x)}</p>`).join('')}
+        ${(A.legenda || []).length ? `<dl class="leg">${A.legenda.map(l => `<div><dt>${esc(l.voce)}</dt><dd>${esc(l.testo)}</dd></div>`).join('')}</dl>` : ''}
+        ${A.gruppi.map(g => `<article class="adv">${g.poster ? `<img src="${esc(g.poster)}" alt="">` : '<span></span>'}<div><h3>${esc(g.titolo)}</h3>${g.nota ? `<p class="dove">${esc(g.nota)}</p>` : ''}
+          ${g.video.map(v => `<a class="var" href="${esc(v.link)}" target="_blank" rel="noopener"><span><b>${esc(v.etichetta)}</b>${v.nuovo ? `<em>${esc(v.nuovo)}</em>` : ''}<small>${v.durata ? esc(v.durata) + ' · ' : ''}Guarda e scarica in HD</small></span><i aria-hidden="true">↓</i></a>`).join('')}</div></article>`).join('')}`;
+      $('#pagina').innerHTML = `<nav class="tab" role="tablist"><button type="button" role="tab" data-tab="cal">Calendario<small>${daPubblicare} da pubblicare</small></button><button type="button" role="tab" data-tab="adv">${esc(A.titolo)}<small>${tutti.length} video${nuovi ? ' · ' + nuovi + ' nuovi' : ''}</small></button></nav>
+        <section id="t-cal">${calHtml}</section><section id="t-adv">${advHtml}</section>`;
+      const mostra = t => { for (const b of document.querySelectorAll('.tab button')) { const on = b.dataset.tab === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on) } $('#t-cal').hidden = t !== 'cal'; $('#t-adv').hidden = t !== 'adv'; try { sessionStorage.setItem('scheda', t) } catch (e) {} };
+      let prima = 'cal'; try { prima = sessionStorage.getItem('scheda') || 'cal' } catch (e) {}
+      mostra(prima === 'adv' ? 'adv' : 'cal');
+      $('.tab').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) { mostra(b.dataset.tab); window.scrollTo({ top: 0 }) } });
+    }
     $('#pagina').addEventListener('click', async e => {
       const go = e.target.closest('a[data-go]'); if (go) { e.preventDefault(); const t = document.getElementById(go.dataset.go); if (t) t.scrollIntoView({ behavior: 'smooth' }); return }
       const b = e.target.closest('button[data-u]'); if (!b) return;
